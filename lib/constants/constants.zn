@@ -1,0 +1,22 @@
+package constants;
+
+import std.core$;
+import geometry$;
+import tessera.gui$;
+
+// Physics
+gravity Float(1);
+core Vec(0.0, 0.0);
+coreMass Float(1);
+diskMass Float(0.1);      // all stars together
+soft Float(0.03);
+
+// Time
+speed Float(0.3);         // galaxy time per second
+maxStep Float(0.01);      // the longest step one frame may take
+
+// Look
+zoom Float(0.45);         // the disk's radius, as a part of the widget's height
+starRadius Px(2.5);
+starColor Color = Color.rgb(200, 215, 255);
+background Color = Color.rgb(8, 9, 16);

@@ -1,0 +1,44 @@
+package galaxy;
+
+import geometry$;
+import std.core$;
+import std.random;
+import constants;
+import std.math;
+import tessera.gui$;
+
+type Star = struct {
+	pos Vec;
+	vel Vec;
+}
+Star(pos Vec, vel Vec) => init{pos; vel;}
+Star() => Star(Vec(0.0, 0.0), Vec(0.0, 0.0));
+
+Star(i Int) {
+	random random$Random.seeded(i);
+	angle Float = random!float() * 6.283185307;
+	r Float = 0.1 + 0.9 * math$sqrt(random!float());
+
+	inside Float = constants$coreMass + constants$diskMass * r * r;
+
+	speed Float = math$sqrt(constants$gravity * inside / r);
+	return Star(
+		Vec(r * math$cos(angle), r * math$sin(angle)),
+		Vec(~speed * math$sin(angle), speed * math$cos(angle))
+	);
+}
+
+Drawn draw(this Array[Star, n @concepts$Int], size Size) {
+	d Drawn();
+	d!rect(Rect(0, 0, size), Color.rgb(8, 9, 16));
+	scale Float(size.height.value * 0.45);
+	color Color = Color.rgb(200, 215, 255);
+
+	in(this) {
+		(star);
+		at Point = Point(size.width / 2.0 + Px(star.pos.x * scale), size.height / 2.0 + Px(star.pos.y * scale));
+		d!circle(at, 2.5, Paint.radial(at, 2.5, color, color:fade(0.0)));
+	}
+
+	return d;
+}

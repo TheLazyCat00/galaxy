@@ -1,0 +1,13 @@
+package geometry;
+
+import std.core$;
+
+type Vec = struct {
+	x Float;
+	y Float;
+}
+
+Vec(x Float, y Float) => init{ x = x; y = y; }
+Vec ~(a Vec) => Vec(~a.x, ~a.y);
+Vec +(l Vec, r Vec) => Vec(l.x + r.x, l.y + r.y);
+Vec *(l Vec, r Float) => Vec(l.x*r, l.y*r);
