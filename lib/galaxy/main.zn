@@ -3,13 +3,24 @@ package galaxy;
 import tessera.gui$;
 
 type MainWidget = struct{
-	galaxy Galaxy;
+	split Split[Galaxy, BottomControls, DefaultStyle];
 }
-MainWidget() => init{galaxy = Galaxy();}
+MainWidget() => init{
+	split = Split(Galaxy(), BottomControls(), 0.5, Axis.x);
+}
+
+type BottomControls = struct{
+	button Button[DefaultStyle];
+}
+
+BottomControls() => init{button = Button("click me");}
+
+Size size(this BottomControls, c Constraints) => c:fill();
+Drawn draw(this BottomControls, size Size, input Input) mut {
+	return this.button!draw(size, input);
+}
 
 Size size(this MainWidget, c Constraints) => c:fill();
 Drawn draw(this MainWidget, size Size, input Input) mut {
-	d Drawn();
-	d!add(Rect(0, 0, size), this.galaxy!draw(size, input));
-	return d;
+	return this.split!draw(size, input);
 }

@@ -1,8 +1,12 @@
-zane-version v0.78
+zane-version v0.80
 version-pattern v*.+
 
 deps [
     key version from
-    std v0.29 release
-    tessera v0.13 release
+    std v0.31 release
+    tessera v0.14 release
+]
+
+remaps [
+    https://github.com/zane-lang/std
 ]
