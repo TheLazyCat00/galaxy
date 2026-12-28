@@ -1,0 +1,15 @@
+package galaxy;
+
+import tessera.gui$;
+
+type MainWidget = struct{
+	galaxy Galaxy;
+}
+MainWidget() => init{galaxy = Galaxy();}
+
+Size size(this MainWidget, c Constraints) => c:fill();
+Drawn draw(this MainWidget, size Size, input Input) mut {
+	d Drawn();
+	d!add(Rect(0, 0, size), this.galaxy!draw(size, input));
+	return d;
+}

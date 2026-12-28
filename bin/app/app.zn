@@ -7,7 +7,7 @@ import galaxy;
 
 
 Unit?@primitives$String main(desktop desktop$Desktop) {
-	ran Unit = desktop!run(galaxy$Galaxy(), "Galaxy", gui$Size(320, 160)) ? reason {
+	ran Unit = desktop!run(galaxy$MainWidget(), "Galaxy", gui$Size(320, 160)) ? reason {
 		abort @primitives$String(reason);
 	}
 	return ran;
