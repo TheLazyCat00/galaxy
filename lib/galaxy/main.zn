@@ -1,33 +1,33 @@
 package galaxy;
 
-import constants;
 import std.core$;
-import std.math;
+import std.gpu$;
 import tessera.gui$;
 
-type MainWidget = struct{
-	split Split[Galaxy, BottomControls, DefaultStyle];
-}
-MainWidget() => init{
-	split = Split(Galaxy(), BottomControls(), 0.75, Axis.y);
+/// what the main widget shows, and keeps between two frames
+type World = #struct {
+	_simulation Simulation;
+	_meter &MemoryMeter;
 }
 
-/// widget with the stars as they are at the frame of input
-MainWidget step(this Simulation, widget MainWidget, input Input) mut {
+World(gpu &Gpu, meter &MemoryMeter) => init{
+	_simulation = Simulation(gpu);
+	_meter = meter;
+}
+
+/// the galaxy, and beside it the ram the program uses
+type MainWidget = struct {
+	split Split[GalaxyWidget, MemoryPlot, DefaultStyle];
+}
+MainWidget() => init{
+	split = Split(GalaxyWidget(), MemoryPlot(), 0.7, Axis.x);
+}
+
+/// widget as it is at the frame of input
+MainWidget step(this World, widget MainWidget, input Input) mut {
 	next MainWidget = widget;
-	controls BottomControls = widget.split.second;
-	if(controls.snapshot.clicked) {
-		this!takeSnapshot();
-		next.split.second.timeline!add();
-	}
-	// a restored snapshot shows for one frame before it moves on
-	restored Bool = if(controls.timeline.picked) {
-		this!restore(controls.timeline.chosen);
-	}
-	restored:else() {
-		this!advance(math$min(input:delta() * constants$speed, constants$maxStep));
-	}
-	next.split.first.stars = this.stars;
+	next.split.first = this._simulation!step(widget.split.first, input);
+	next.split.second!advance(this._meter, input:delta());
 	return next;
 }
 

@@ -29,3 +29,7 @@ background Color = Color.rgb(8, 9, 16);
 controlsBackground Color = Color.rgb(24, 26, 32);
 markerRadius Float(5.0);
 markerGap Float(18.0);    // between two snapshots on the timeline
+
+// Memory plot
+memoryInterval Float(0.5);  // seconds between two measurements
+memoryWindow Float(60.0);   // how many seconds the plot shows

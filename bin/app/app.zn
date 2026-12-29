@@ -6,17 +6,17 @@ import tessera.desktop;
 import tessera.gui;
 import galaxy;
 
-Unit?@primitives$String main(windows desktop$Windows, gpu gpu$Gpu) {
+Unit?@primitives$String main(windows desktop$Windows, gpu gpu$Gpu, meter galaxy$MemoryMeter) {
 	gpu!start() ? reason {
 		abort @primitives$String(reason);
 	}
-	running desktop$Running[galaxy$MainWidget, galaxy$Simulation] = desktop$Running(
+	running desktop$Running[galaxy$MainWidget, galaxy$World] = desktop$Running(
 		galaxy$MainWidget(),
-		galaxy$Simulation(gpu),
+		galaxy$World(gpu, meter),
 		windows,
-		galaxy$MainWidget(this galaxy$Simulation, widget galaxy$MainWidget, input gui$Input) mut => this!step(widget, input)
+		galaxy$MainWidget(this galaxy$World, widget galaxy$MainWidget, input gui$Input) mut => this!step(widget, input)
 	);
-	ran Unit = running!run("Galaxy", gui$Size(320, 160)) ? reason {
+	ran Unit = running!run("Galaxy", gui$Size(960, 540)) ? reason {
 		abort @primitives$String(reason);
 	}
 	return ran;

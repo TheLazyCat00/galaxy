@@ -1,0 +1,38 @@
+package galaxy;
+
+import constants;
+import std.core$;
+import std.math;
+import tessera.gui$;
+
+/// the stars, and below them the controls
+type GalaxyWidget = struct {
+	split Split[Galaxy, BottomControls, DefaultStyle];
+}
+GalaxyWidget() => init{
+	split = Split(Galaxy(), BottomControls(), 0.75, Axis.y);
+}
+
+/// widget with the stars as they are at the frame of input
+GalaxyWidget step(this Simulation, widget GalaxyWidget, input Input) mut {
+	next GalaxyWidget = widget;
+	controls BottomControls = widget.split.second;
+	if(controls.snapshot.clicked) {
+		this!takeSnapshot();
+		next.split.second.timeline!add();
+	}
+	// a restored snapshot shows for one frame before it moves on
+	restored Bool = if(controls.timeline.picked) {
+		this!restore(controls.timeline.chosen);
+	}
+	restored:else() {
+		this!advance(math$min(input:delta() * constants$speed, constants$maxStep));
+	}
+	next.split.first.stars = this.stars;
+	return next;
+}
+
+Size size(this GalaxyWidget, c Constraints) => c:fill();
+Drawn draw(this GalaxyWidget, size Size, input Input) mut {
+	return this.split!draw(size, input);
+}
