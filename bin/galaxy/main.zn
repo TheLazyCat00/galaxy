@@ -17,7 +17,7 @@ Unit?@primitives$String main(windows desktop$Windows, gpu gpu$Gpu, memory proces
 		windows,
 		galaxy$MainWidget(this galaxy$World, widget galaxy$MainWidget, input gui$Input) mut => this!step(widget, input)
 	);
-	ran Unit = running!run("Galaxy", gui$Size(960, 540)) ? reason {
+	ran Unit = running!run("Galaxy", gui$Size(1280, 720)) ? reason {
 		abort @primitives$String(reason);
 	}
 	return ran;

@@ -4,22 +4,25 @@ import constants;
 import std.core$;
 import std.math;
 import tessera.gui$;
+import tessera.layout;
 
 /// the stars, and below them the controls
 type GalaxyWidget = struct {
-	split Split[Galaxy, BottomControls, DefaultStyle];
+	galaxy Galaxy;
+	controls BottomControls;
 }
 GalaxyWidget() => init{
-	split = Split(Galaxy(), BottomControls(), 0.75, Axis.y);
+	galaxy = Galaxy();
+	controls = BottomControls();
 }
 
 /// widget with the stars as they are at the frame of input
 GalaxyWidget step(this Simulation, widget GalaxyWidget, input Input) mut {
 	next GalaxyWidget = widget;
-	controls BottomControls = widget.split.second;
+	controls BottomControls = widget.controls;
 	if(controls.snapshot.clicked) {
 		this!takeSnapshot();
-		next.split.second.timeline!add();
+		next.controls.timeline!add();
 	}
 	// a restored snapshot shows for one frame before it moves on
 	restored Bool = if(controls.timeline.picked) {
@@ -28,11 +31,23 @@ GalaxyWidget step(this Simulation, widget GalaxyWidget, input Input) mut {
 	restored:else() {
 		this!advance(math$min(input:delta() * constants$speed, constants$maxStep));
 	}
-	next.split.first.stars = this.stars;
+	next.galaxy.stars = this.stars;
 	return next;
 }
 
 Size size(this GalaxyWidget, c Constraints) => c:fill();
+
+/// the controls keep their height, and the stars take the rest
 Drawn draw(this GalaxyWidget, size Size, input Input) mut {
-	return this.split!draw(size, input);
+	items List[layout$FlexItem] = List([
+		layout$grow(Size(0, 0), 1.0),
+		layout$fixed(Size(size.width, constants$controlsHeight))
+	]);
+	cells List[Rect] = layout$Flex.column(0, layout$Align.start):layout$place(size, items);
+	stars Rect = Rect(0, cells[1].y, size.width, cells[1].height);
+
+	d Drawn();
+	d!add(stars, this.galaxy!draw(stars:size(), input:within(stars)));
+	d!add(cells[2], this.controls!draw(cells[2]:size(), input:within(cells[2])));
+	return d;
 }

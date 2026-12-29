@@ -16,12 +16,12 @@ World(gpu &Gpu, memory &Memory) => init{
 	_memory = memory;
 }
 
-/// the galaxy, and beside it the ram the program uses
+/// the galaxy, and beside or below it the ram the program uses
 type MainWidget = struct {
 	split Split[GalaxyWidget, MemoryPlot, DefaultStyle];
 }
 MainWidget() => init{
-	split = Split(GalaxyWidget(), MemoryPlot(), 0.7, Axis.x);
+	split = Split(GalaxyWidget(), MemoryPlot(), 0.75, Axis.x);
 }
 
 /// widget as it is at the frame of input
@@ -34,5 +34,10 @@ MainWidget step(this World, widget MainWidget, input Input) mut {
 
 Size size(this MainWidget, c Constraints) => c:fill();
 Drawn draw(this MainWidget, size Size, input Input) mut {
+	// the galaxy is round, so the plot takes its space from the longer side
+	this.split.axis = Axis.x;
+	if(size.width < size.height) {
+		this.split.axis = Axis.y;
+	}
 	return this.split!draw(size, input);
 }

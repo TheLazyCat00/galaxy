@@ -26,7 +26,7 @@ Plot[ChartStyle] _emptyPlot() {
 	used.keep = Int.truncate(constants$memoryWindow / constants$memoryInterval) + 2;
 	plot Plot[ChartStyle] = Plot(List([used]));
 	plot.title = String("RAM");
-	plot.x.recent = constants$memoryWindow;
+	plot.x.title = String("seconds");
 	plot.x.unit = String(" s");
 	plot.y.unit = String(" MiB");
 	return plot;
@@ -39,6 +39,10 @@ Unit advance(this MemoryPlot, memory Memory, delta Float) mut {
 		return Unit();
 	}
 	this._next = this._elapsed + constants$memoryInterval;
+	// until then the plot shows all it has, instead of times before the start
+	if(constants$memoryWindow < this._elapsed) {
+		this._plot.x.recent = constants$memoryWindow;
+	}
 	bytes Int = memory:used() ? e {
 		this._plot.title = String("RAM (not available on this system)");
 		return Unit();
@@ -50,4 +54,10 @@ Unit advance(this MemoryPlot, memory Memory, delta Float) mut {
 }
 
 Size size(this MemoryPlot, c Constraints) => c:fill();
-Drawn draw(this MemoryPlot, size Size, input Input) mut => this._plot!draw(size, input);
+Drawn draw(this MemoryPlot, size Size, input Input) mut {
+	d Drawn();
+	// the plot has round corners, and this fills the space behind them
+	d!rect(Rect(0, 0, size), constants$panelBackground);
+	d!add(Rect(0, 0, size), this._plot!draw(size, input));
+	return d;
+}

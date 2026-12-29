@@ -52,7 +52,7 @@ Drawn draw(this BottomControls, size Size, input Input) mut {
 	}
 
 	d Drawn();
-	d!rect(Rect(0, 0, size), constants$controlsBackground);
+	d!rect(Rect(0, 0, size), constants$panelBackground);
 	d!add(content, row);
 	return d;
 }
