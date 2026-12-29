@@ -1,43 +1,54 @@
 package galaxy;
 
+import constants;
 import std.core$;
 import std.gpu$;
+import std.math;
 import std.process$;
 import tessera.gui$;
 
-/// what the main widget shows, and keeps between two frames
+/// the whole app: the galaxy, and beside or below it the ram the program uses
 type World = #struct {
 	_simulation Simulation;
 	_memory &Memory;
+	_split Split[GalaxyWidget, MemoryPlot, DefaultStyle];
 }
 
 World(gpu &Gpu, memory &Memory) => init{
 	_simulation = Simulation(gpu);
 	_memory = memory;
+	_split = Split(GalaxyWidget(), MemoryPlot(), 0.75, Axis.x);
 }
 
-/// the galaxy, and beside or below it the ram the program uses
-type MainWidget = struct {
-	split Split[GalaxyWidget, MemoryPlot, DefaultStyle];
-}
-MainWidget() => init{
-	split = Split(GalaxyWidget(), MemoryPlot(), 0.75, Axis.x);
-}
+Drawn draw(this World, size Size, input Input) mut {
+	this!_updateGalaxy(input:delta());
+	this._split.second!advance(this._memory, input:delta());
 
-/// widget as it is at the frame of input
-MainWidget step(this World, widget MainWidget, input Input) mut {
-	next MainWidget = widget;
-	next.split.first = this._simulation!step(widget.split.first, input);
-	next.split.second!advance(this._memory, input:delta());
-	return next;
-}
-
-Size size(this MainWidget, c Constraints) => c:fill();
-Drawn draw(this MainWidget, size Size, input Input) mut {
 	// the galaxy is round, so the plot takes its space from the longer side
-	this.split.axis = Axis.x;
+	this._split.axis = Axis.x;
 	if(size.width < size.height) {
-		this.split.axis = Axis.y;
+		this._split.axis = Axis.y;
 	}
-	return this.split!draw(size, input);
+
+	return this._split.first!draw(size, input);     // 1: the galaxy
+	// return this._split.second!draw(size, input);    // 2: the ram
+	// return this._split!draw(size, input);              // 3: both
+}
+
+/// does what the controls ask for, and shows the stars as they are after it
+Unit _updateGalaxy(this World, delta Float) mut {
+	controls BottomControls = this._split.first.controls;
+	if(controls.snapshot.clicked) {
+		this._simulation!takeSnapshot();
+		this._split.first.controls.timeline!add();
+	}
+	// a restored snapshot shows for one frame before it moves on
+	restored Bool = if(controls.timeline.picked) {
+		this._simulation!restore(controls.timeline.chosen);
+	}
+	restored:else() {
+		this._simulation!advance(math$min(delta * constants$speed, constants$maxStep));
+	}
+	this._split.first.galaxy.stars = this._simulation.stars;
+	return Unit();
 }

@@ -11,12 +11,7 @@ Unit?@primitives$String main(windows desktop$Windows, gpu gpu$Gpu, memory proces
 	gpu!start() ? reason {
 		abort @primitives$String(reason);
 	}
-	running desktop$Running[galaxy$MainWidget, galaxy$World] = desktop$Running(
-		galaxy$MainWidget(),
-		galaxy$World(gpu, memory),
-		windows,
-		galaxy$MainWidget(this galaxy$World, widget galaxy$MainWidget, input gui$Input) mut => this!step(widget, input)
-	);
+	running desktop$Running[galaxy$World] = desktop$Running(galaxy$World(gpu, memory), windows);
 	ran Unit = running!run("Galaxy", gui$Size(1280, 720)) ? reason {
 		abort @primitives$String(reason);
 	}

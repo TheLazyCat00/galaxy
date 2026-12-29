@@ -2,7 +2,6 @@ package galaxy;
 
 import constants;
 import std.core$;
-import std.math;
 import tessera.gui$;
 import tessera.layout;
 
@@ -14,25 +13,6 @@ type GalaxyWidget = struct {
 GalaxyWidget() => init{
 	galaxy = Galaxy();
 	controls = BottomControls();
-}
-
-/// widget with the stars as they are at the frame of input
-GalaxyWidget step(this Simulation, widget GalaxyWidget, input Input) mut {
-	next GalaxyWidget = widget;
-	controls BottomControls = widget.controls;
-	if(controls.snapshot.clicked) {
-		this!takeSnapshot();
-		next.controls.timeline!add();
-	}
-	// a restored snapshot shows for one frame before it moves on
-	restored Bool = if(controls.timeline.picked) {
-		this!restore(controls.timeline.chosen);
-	}
-	restored:else() {
-		this!advance(math$min(input:delta() * constants$speed, constants$maxStep));
-	}
-	next.galaxy.stars = this.stars;
-	return next;
 }
 
 Size size(this GalaxyWidget, c Constraints) => c:fill();
