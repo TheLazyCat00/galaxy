@@ -2,26 +2,37 @@ package galaxy;
 
 import constants;
 import std.core$;
+import std.math;
 import tessera.gui$;
 
 type Galaxy = struct {
 	stars List[Star];
+	_looks List[Look];     // one per star, in the same order
 }
 
-Galaxy() => init{ stars = List(Star); }
+Galaxy() => init{
+	stars = List(Star);
+	_looks = List.fill(constants$starCount, Look(i Int) => Look(i));
+}
 
 Size size(this Galaxy, c Constraints) => c:fill();
 
 Drawn draw(this Galaxy, size Size, input Input) mut {
 	d Drawn();
 	d!rect(Rect(0, 0, size), constants$background);
-	scale Float(size.height.value * constants$zoom);
-	paleStar Color = constants$starColor:fade(0.0);
+	// the disk's radius in pixels, which positions and star sizes both follow
+	scale Float = math$min(size.width.value, size.height.value) * constants$zoom;
 
-	in(this.stars) {
-		(star);
+	loop(this.stars:size()) {
+		(i);
+		star Star = this.stars[i];
+		look Look = this._looks[i];
 		at Point = Point(size.width / 2.0 + Px(Float(star.pos.x) * scale), size.height / 2.0 + Px(Float(star.pos.y) * scale));
-		d!circle(at, constants$starRadius, Paint.radial(at, constants$starRadius, constants$starColor, paleStar));
+		wanted Float = look.size * constants$starRadius * scale;
+		// a star smaller than a pixel would flicker, so it covers one and gives off less light
+		radius Float = math$max(wanted, constants$finestRadius);
+		light Float = (wanted / radius) * (wanted / radius);
+		d!circle(at, Px(radius), Paint.radial(at, Px(radius), look.color:fade(light), look.color:fade(0.0)));
 	}
 
 	return d;

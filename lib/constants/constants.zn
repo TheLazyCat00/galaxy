@@ -17,9 +17,14 @@ speed Float(0.3);         // galaxy time per second
 maxStep Float(0.01);      // the longest step one frame may take
 
 // Look
-zoom Float(0.45);         // the disk's radius, as a part of the widget's height
-starRadius Px(2.5);
-starColor Color = Color.rgb(200, 215, 255);
+zoom Float(0.45);         // the disk's radius, as a part of the widget's shorter side
+starRadius Float(0.008);   // a star of size 1, as a part of the disk's radius
+smallestStar Float(0.6);  // the range of the stars' sizes
+largestStar Float(3.0);
+finestRadius Float(1.0);  // in pixels; a smaller star gets fainter instead
+hotStar Color = Color.rgb(140, 175, 255);
+whiteStar Color = Color.rgb(255, 250, 240);
+coolStar Color = Color.rgb(255, 150, 80);
 background Color = Color.rgb(8, 9, 16);
 controlsBackground Color = Color.rgb(24, 26, 32);
 markerRadius Float(5.0);

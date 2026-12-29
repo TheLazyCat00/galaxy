@@ -1,0 +1,38 @@
+package galaxy;
+
+import constants;
+import std.core$;
+import std.math;
+import std.random;
+import tessera.gui$;
+
+/// how a star looks, which stays the same while it moves
+type Look = struct {
+	size Float;     // times the radius of a usual star
+	color Color;
+}
+
+/// the look of star i, the same in every run
+Look(i Int) {
+	// other seeds than the positions use, so that looks do not follow them
+	random random$Random.seeded(constants$starCount + i);
+	// the high power makes most stars small and a few large
+	size Float = constants$smallestStar + (constants$largestStar - constants$smallestStar) * math$pow(random!float(), 6.0);
+	return Look(size, _starColor(random!float()));
+}
+Look(size Float, color Color) => init{ size; color; }
+
+// From hot and blue at 0, over white at a half, to cool and orange at 1.
+Color _starColor(coolness Float) {
+	if(coolness < 0.5) {
+		return _between(constants$hotStar, constants$whiteStar, coolness * 2.0);
+	}
+	return _between(constants$whiteStar, constants$coolStar, coolness * 2.0 - 1.0);
+}
+
+Color _between(from Color, to Color, part Float) => Color(
+	from.red + (to.red - from.red) * part,
+	from.green + (to.green - from.green) * part,
+	from.blue + (to.blue - from.blue) * part,
+	Float(1)
+);
