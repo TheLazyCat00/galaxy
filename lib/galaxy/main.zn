@@ -9,26 +9,26 @@ type MainWidget = struct{
 	split Split[Galaxy, BottomControls, DefaultStyle];
 }
 MainWidget() => init{
-	split = Split(Galaxy(), BottomControls(), 0.5, Axis.x);
+	split = Split(Galaxy(), BottomControls(), 0.75, Axis.y);
 }
 
 /// widget with the stars as they are at the frame of input
 MainWidget step(this Simulation, widget MainWidget, input Input) mut {
-	this!advance(math$min(input:delta() * constants$speed, constants$maxStep));
 	next MainWidget = widget;
+	controls BottomControls = widget.split.second;
+	if(controls.snapshot.clicked) {
+		this!takeSnapshot();
+		next.split.second.timeline!add();
+	}
+	// a restored snapshot shows for one frame before it moves on
+	restored Bool = if(controls.timeline.picked) {
+		this!restore(controls.timeline.chosen);
+	}
+	restored:else() {
+		this!advance(math$min(input:delta() * constants$speed, constants$maxStep));
+	}
 	next.split.first.stars = this.stars;
 	return next;
-}
-
-type BottomControls = struct{
-	button Button[DefaultStyle];
-}
-
-BottomControls() => init{button = Button("click me");}
-
-Size size(this BottomControls, c Constraints) => c:fill();
-Drawn draw(this BottomControls, size Size, input Input) mut {
-	return this.button!draw(size, input);
 }
 
 Size size(this MainWidget, c Constraints) => c:fill();

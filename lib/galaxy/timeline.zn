@@ -1,0 +1,65 @@
+package galaxy;
+
+import constants;
+import std.core$;
+import std.math;
+import tessera.gui$;
+
+/// one marker per snapshot, from the oldest at the left to the newest
+type Timeline = struct {
+	count Int;
+	chosen Int;     // the snapshot that was taken or restored last, or 0
+	picked Bool;    // the user chose a snapshot in this frame
+	style DefaultStyle;
+}
+
+Timeline() => init{ count = Int(0); chosen = Int(0); picked = Bool(false); style = DefaultStyle(); }
+
+/// adds a marker for a new snapshot
+Unit add(this Timeline) mut {
+	this.count = this.count + 1;
+	this.chosen = this.count;
+	return Unit();
+}
+
+/// chooses a snapshot, also the one that is chosen already
+Unit pick(this Timeline, snapshot Int) mut {
+	this.chosen = snapshot;
+	this.picked = Bool(true);
+	return Unit();
+}
+
+Size size(this Timeline, c Constraints) => c:fit(Size(120, 28));
+
+Drawn draw(this Timeline, size Size, input Input) mut {
+	this.picked = Bool(false);
+	middle Px = size.height / 2.0;
+	d Drawn();
+	d!line(Point(0, middle), Point(size.width, middle), 2, this.style:line());
+
+	// the markers move closer together when they no longer fit
+	gap Float = math$min(constants$markerGap, size.width.value / Float(math$max(this.count, 1)));
+	radius Float = math$min(constants$markerRadius, gap * 0.4);
+	count Int = this.count;
+	loop(count) {
+		(i);
+		cell Rect = Rect(Px(gap * Float(i - 1)), 0, Px(gap), size.height);
+		if(input:pressedIn(cell)) {
+			this!pick(i);
+		}
+	}
+	loop(count) {
+		(i);
+		cell Rect = Rect(Px(gap * Float(i - 1)), 0, Px(gap), size.height);
+		color Color = this.style:line();
+		if(input:over(cell)) {
+			color = this.style:ink(State{});
+		}
+		if(i == this.chosen) {
+			color = this.style:fill(State{});
+		}
+		d!circle(Point(Px(gap * (Float(i) - 0.5)), middle), Px(radius), color);
+		d!cursor(cell, Cursor.hand);
+	}
+	return d;
+}

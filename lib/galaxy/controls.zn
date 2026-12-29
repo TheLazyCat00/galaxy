@@ -1,0 +1,58 @@
+package galaxy;
+
+import constants;
+import std.core$;
+import tessera.gui$;
+import tessera.layout;
+
+/// takes snapshots, and steps through them
+type BottomControls = struct {
+	snapshot Button[DefaultStyle];
+	previous Enabled[Button[DefaultStyle]];
+	next Enabled[Button[DefaultStyle]];
+	timeline Timeline;
+}
+
+BottomControls() => init{
+	snapshot = Button("Snapshot");
+	previous = Enabled(Button("<"), false);
+	next = Enabled(Button(">"), false);
+	timeline = Timeline();
+}
+
+Size size(this BottomControls, c Constraints) => c:fill();
+
+Drawn draw(this BottomControls, size Size, input Input) mut {
+	free Constraints = Constraints.loose(size);
+	content Rect = layout$Inset(Insets(8, 0)):layout$place(size, Size(0, 0));
+	items List[layout$FlexItem] = List([
+		layout$fixed(this.snapshot:size(free)),
+		layout$fixed(this.previous:size(free)),
+		layout$fixed(this.next:size(free)),
+		layout$grow(Size(0, this.timeline:size(free).height), 1.0)
+	]);
+	cells List[Rect] = layout$Flex.row(8, layout$Align.center):layout$place(content:size(), items);
+	inner Input = input:within(content);
+
+	this.previous.enabled = 1 < this.timeline.chosen;
+	this.next.enabled = this.timeline.chosen < this.timeline.count;
+
+	row Drawn();
+	row!add(cells[1], this.snapshot!draw(cells[1]:size(), inner:within(cells[1])));
+	row!add(cells[2], this.previous!draw(cells[2]:size(), inner:within(cells[2])));
+	row!add(cells[3], this.next!draw(cells[3]:size(), inner:within(cells[3])));
+	line Drawn = this.timeline!draw(cells[4]:size(), inner:within(cells[4]));
+	row!add(cells[4], line);
+	// after the timeline's draw, which starts the frame without a pick
+	if(this.previous.content.clicked) {
+		this.timeline!pick(this.timeline.chosen - 1);
+	}
+	if(this.next.content.clicked) {
+		this.timeline!pick(this.timeline.chosen + 1);
+	}
+
+	d Drawn();
+	d!rect(Rect(0, 0, size), constants$controlsBackground);
+	d!add(content, row);
+	return d;
+}

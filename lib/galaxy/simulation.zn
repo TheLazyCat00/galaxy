@@ -9,12 +9,26 @@ import std.math;
 /// the stars for the gpu
 type Simulation = #struct {
 	stars List[Star];
+	_snapshots List[List[Star]];
 	_gpu &Gpu;
 }
 
 Simulation(gpu &Gpu) => init{
 	stars = List.fill(constants$starCount, Star(i Int) => Star(i));
+	_snapshots = List(List[Star]);
 	_gpu = gpu;
+}
+
+/// saves the stars as the newest snapshot
+Unit takeSnapshot(this Simulation) mut {
+	this._snapshots!push(this.stars);
+	return Unit();
+}
+
+/// puts the stars back to a snapshot, where 1 is the oldest
+Unit restore(this Simulation, snapshot Int) mut {
+	this.stars = this._snapshots[snapshot];
+	return Unit();
 }
 
 /// what every star's run on the gpu reads
