@@ -19,12 +19,12 @@ Star(i Int) {
 	angle Float = random!float() * 6.283185307;
 	r Float = 0.1 + 0.9 * math$sqrt(random!float());
 
-	inside Float = constants$coreMass + constants$diskMass * r * r;
+	inside Float = Float(constants$coreMass) + Float(constants$diskMass) * r * r;
 
-	speed Float = math$sqrt(constants$gravity * inside / r);
+	speed Float = math$sqrt(Float(constants$gravity) * inside / r);
 	return Star(
-		Vec(r * math$cos(angle), r * math$sin(angle)),
-		Vec(~speed * math$sin(angle), speed * math$cos(angle))
+		Vec(F32.round(r * math$cos(angle)), F32.round(r * math$sin(angle))),
+		Vec(F32.round(~speed * math$sin(angle)), F32.round(speed * math$cos(angle)))
 	);
 }
 
@@ -36,7 +36,7 @@ Drawn draw(this Array[Star, n @concepts$Int], size Size) {
 
 	in(this) {
 		(star);
-		at Point = Point(size.width / 2.0 + Px(star.pos.x * scale), size.height / 2.0 + Px(star.pos.y * scale));
+		at Point = Point(size.width / 2.0 + Px(Float(star.pos.x) * scale), size.height / 2.0 + Px(Float(star.pos.y) * scale));
 		d!circle(at, 2.5, Paint.radial(at, 2.5, color, color:fade(0.0)));
 	}
 

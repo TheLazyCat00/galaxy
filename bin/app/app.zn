@@ -1,13 +1,22 @@
 package app;
 
 import std.core$;
+import std.gpu;
 import tessera.desktop;
 import tessera.gui;
 import galaxy;
 
-
-Unit?@primitives$String main(desktop desktop$Desktop) {
-	ran Unit = desktop!run(galaxy$MainWidget(), "Galaxy", gui$Size(320, 160)) ? reason {
+Unit?@primitives$String main(windows desktop$Windows, gpu gpu$Gpu) {
+	gpu!start() ? reason {
+		abort @primitives$String(reason);
+	}
+	running desktop$Running[galaxy$MainWidget, galaxy$Simulation] = desktop$Running(
+		galaxy$MainWidget(),
+		galaxy$Simulation(gpu),
+		windows,
+		galaxy$MainWidget(this galaxy$Simulation, widget galaxy$MainWidget, input gui$Input) mut => this!step(widget, input)
+	);
+	ran Unit = running!run("Galaxy", gui$Size(320, 160)) ? reason {
 		abort @primitives$String(reason);
 	}
 	return ran;

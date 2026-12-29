@@ -5,11 +5,12 @@ import geometry$;
 import tessera.gui$;
 
 // Physics
-gravity Float(1);
+starCount Int(2000);
+gravity F32(1.0);
 core Vec(0.0, 0.0);
-coreMass Float(1);
-diskMass Float(0.1);      // all stars together
-soft Float(0.03);
+coreMass F32(1.0);
+diskMass F32(0.1);      // all stars together
+soft F32(0.03);
 
 // Time
 speed Float(0.3);         // galaxy time per second

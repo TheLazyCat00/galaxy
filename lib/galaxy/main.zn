@@ -1,5 +1,8 @@
 package galaxy;
 
+import constants;
+import std.core$;
+import std.math;
 import tessera.gui$;
 
 type MainWidget = struct{
@@ -7,6 +10,14 @@ type MainWidget = struct{
 }
 MainWidget() => init{
 	split = Split(Galaxy(), BottomControls(), 0.5, Axis.x);
+}
+
+/// widget with the stars as they are at the frame of input
+MainWidget step(this Simulation, widget MainWidget, input Input) mut {
+	this!advance(math$min(input:delta() * constants$speed, constants$maxStep));
+	next MainWidget = widget;
+	next.split.first.stars = this.stars;
+	return next;
 }
 
 type BottomControls = struct{

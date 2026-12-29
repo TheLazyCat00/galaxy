@@ -1,0 +1,51 @@
+package galaxy;
+
+import constants;
+import geometry$;
+import std.core$;
+import std.gpu$;
+import std.math;
+
+/// the stars for the gpu
+type Simulation = #struct {
+	stars List[Star];
+	_gpu &Gpu;
+}
+
+Simulation(gpu &Gpu) => init{
+	stars = List.fill(constants$starCount, Star(i Int) => Star(i));
+	_gpu = gpu;
+}
+
+/// what every star's run on the gpu reads
+type _Moment = struct {
+	stars List[Star];
+	step F32;
+}
+_Moment(stars List[Star], step F32) => init{ stars; step; }
+
+Unit advance(this Simulation, step Float) mut {
+	now _Moment = _Moment(this.stars, F32.round(step));
+	this.stars = this._gpu!fill(this.stars:size(), now, Star(i Int, now _Moment) => _moved(now.stars, i, now.step));
+	return Unit();
+}
+
+Vec _pull(position Vec, source Vec, mass F32) {
+	offset Vec = source - position;
+	// soft keeps the pull finite when two stars nearly touch
+	distanceSquared F32 = offset.x * offset.x + offset.y * offset.y + constants$soft * constants$soft;
+	distance F32 = math$sqrt(distanceSquared);
+	return offset * (constants$gravity * mass / (distanceSquared * distance));
+}
+
+Star _moved(stars List[Star], i Int, step F32) {
+	star Star = stars[i];
+	starMass F32 = constants$diskMass / F32.round(stars:size());
+	acceleration Vec = _pull(star.pos, constants$core, constants$coreMass);
+	loop(stars:size()) {
+		(other);
+		acceleration = acceleration + _pull(star.pos, stars[other].pos, starMass);
+	}
+	velocity Vec = star.vel + acceleration * step;
+	return Star(star.pos + velocity * step, velocity);
+}

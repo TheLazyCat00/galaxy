@@ -2,12 +2,13 @@ package geometry;
 
 import std.core$;
 
+/// 32 bit floats, because many gpus have no 64 bit ones
 type Vec = struct {
-	x Float;
-	y Float;
+	x F32;
+	y F32;
 }
 
-Vec(x Float, y Float) => init{ x = x; y = y; }
+Vec(x F32, y F32) => init{ x = x; y = y; }
 Vec ~(a Vec) => Vec(~a.x, ~a.y);
 Vec +(l Vec, r Vec) => Vec(l.x + r.x, l.y + r.y);
-Vec *(l Vec, r Float) => Vec(l.x*r, l.y*r);
+Vec *(l Vec, r F32) => Vec(l.x*r, l.y*r);

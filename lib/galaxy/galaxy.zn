@@ -1,96 +1,28 @@
 package galaxy;
 
 import constants;
-import geometry$;
 import std.core$;
-import std.random;
 import tessera.gui$;
-import std.math;
-
-alias StarGroup = Array[Star, 1000];
-alias StarGroups = Array[StarGroup, 2];   // one group per thread
 
 type Galaxy = struct {
-	groups StarGroups;
+	stars List[Star];
 }
 
-Galaxy() => init{
-	groups = Array.fill(2, StarGroup(group Int) => _newGroup(group));
-}
-
-/// The stars of group number `group`, each with a number no other group uses.
-StarGroup _newGroup(group Int) {
-	stars StarGroup = Array.fill(1000, Star(i Int) => Star(i));
-	skipped Int = (group - 1) * stars:size();
-	loop(stars:size()) {
-		(i);
-		stars[i] = Star(skipped + i);
-	}
-	return stars;
-}
-
-/// Runs `block` once for each star of every group.
-Unit allStars(groups StarGroups, block @concepts$Block[Star]) {
-	in(groups) {
-		(group);
-		in(group, block);
-	}
-	return Unit();
-}
+Galaxy() => init{ stars = List(Star); }
 
 Size size(this Galaxy, c Constraints) => c:fill();
 
 Drawn draw(this Galaxy, size Size, input Input) mut {
-	this!_advance(math$min(input:delta() * constants$speed, constants$maxStep));
-
 	d Drawn();
 	d!rect(Rect(0, 0, size), constants$background);
 	scale Float(size.height.value * constants$zoom);
 	paleStar Color = constants$starColor:fade(0.0);
 
-	allStars(this.groups) {
+	in(this.stars) {
 		(star);
-		at Point = Point(size.width / 2.0 + Px(star.pos.x * scale), size.height / 2.0 + Px(star.pos.y * scale));
+		at Point = Point(size.width / 2.0 + Px(Float(star.pos.x) * scale), size.height / 2.0 + Px(Float(star.pos.y) * scale));
 		d!circle(at, constants$starRadius, Paint.radial(at, constants$starRadius, constants$starColor, paleStar));
 	}
 
 	return d;
-}
-
-/// How strongly, and in which direction, a mass at `source` pulls on a star
-/// at `position`.
-Vec _pull(position Vec, source Vec, mass Float) {
-	offset Vec = source - position;
-	// `soft` keeps the pull finite when two stars nearly touch.
-	distanceSquared Float = offset.x * offset.x + offset.y * offset.y + constants$soft * constants$soft;
-	distance Float = math$sqrt(distanceSquared);
-	return offset * (constants$gravity * mass / (distanceSquared * distance));
-}
-
-/// Group number `group` one time step later, pulled by the core and by the
-/// stars of every group.
-StarGroup _moved(groups StarGroups, group Int, step Float) {
-	moved StarGroup = groups[group];
-	starMass Float = constants$diskMass / Float(groups:size() * moved:size());
-	loop(moved:size()) {
-		(i);
-		position Vec = moved[i].pos;
-		acceleration Vec = _pull(position, constants$core, constants$coreMass);
-		allStars(groups) {
-			(other);
-			acceleration = acceleration + _pull(position, other.pos, starMass);
-		}
-		moved[i].vel = moved[i].vel + acceleration * step;
-		moved[i].pos = position + moved[i].vel * step;
-	}
-	return moved;
-}
-
-/// Moves the galaxy forward by one time step, with one thread per group.
-Unit _advance(this Galaxy, step Float) mut {
-	moved1 StarGroup = spawn _moved(this.groups, 1, step);
-	moved2 StarGroup = spawn _moved(this.groups, 2, step);
-	this.groups[1] = moved1;   // each line waits for its thread
-	this.groups[2] = moved2;
-	return Unit();
 }
