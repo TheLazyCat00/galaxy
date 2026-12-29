@@ -5,7 +5,7 @@ import geometry$;
 import tessera.gui$;
 
 // Physics
-starCount Int(2000);
+starCount Int(6000);
 gravity F32(1.0);
 core Vec(0.0, 0.0);
 coreMass F32(1.0);
