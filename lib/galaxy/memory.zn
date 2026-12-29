@@ -2,24 +2,9 @@ package galaxy;
 
 import constants;
 import std.core$;
+import std.process$;
 import tessera.gui$;
 import tessera.plot$;
-
-/// reads how much ram the program uses; an entry point receives it as a
-/// parameter
-type MemoryMeter = #extern{ cType = "galaxy_memory_meter"; global = "galaxy_memory_here"; }
-
-/// the program's memory that is in ram, in MiB; aborts on a system other than
-/// linux and windows
-Float?Unit read(this MemoryMeter) {
-	bytes Int = Int(this:_used());
-	if(bytes < 1) {
-		abort Unit();
-	}
-	return Float(bytes) / 1048576.0;
-}
-
-@primitives$I64 _used(this MemoryMeter) foreign "galaxy_memory_used";
 
 /// plots the ram the program used in the last seconds
 type MemoryPlot = struct {
@@ -48,16 +33,17 @@ Plot[ChartStyle] _emptyPlot() {
 }
 
 /// lets delta seconds pass, and measures when it is time to
-Unit advance(this MemoryPlot, meter MemoryMeter, delta Float) mut {
+Unit advance(this MemoryPlot, memory Memory, delta Float) mut {
 	this._elapsed = this._elapsed + delta;
 	if(this._elapsed < this._next) {
 		return Unit();
 	}
 	this._next = this._elapsed + constants$memoryInterval;
-	used Float = meter:read() ? e {
+	bytes Int = memory:used() ? e {
 		this._plot.title = String("RAM (not available on this system)");
 		return Unit();
 	}
+	used Float = Float(bytes) / 1048576.0;     // in MiB
 	this._plot.title = "RAM: " + used:fixed(1) + " MiB";
 	this._plot.series[1]!push(this._elapsed, used);
 	return Unit();

@@ -2,17 +2,18 @@ package app;
 
 import std.core$;
 import std.gpu;
+import std.process;
 import tessera.desktop;
 import tessera.gui;
 import galaxy;
 
-Unit?@primitives$String main(windows desktop$Windows, gpu gpu$Gpu, meter galaxy$MemoryMeter) {
+Unit?@primitives$String main(windows desktop$Windows, gpu gpu$Gpu, memory process$Memory) {
 	gpu!start() ? reason {
 		abort @primitives$String(reason);
 	}
 	running desktop$Running[galaxy$MainWidget, galaxy$World] = desktop$Running(
 		galaxy$MainWidget(),
-		galaxy$World(gpu, meter),
+		galaxy$World(gpu, memory),
 		windows,
 		galaxy$MainWidget(this galaxy$World, widget galaxy$MainWidget, input gui$Input) mut => this!step(widget, input)
 	);

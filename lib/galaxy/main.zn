@@ -2,17 +2,18 @@ package galaxy;
 
 import std.core$;
 import std.gpu$;
+import std.process$;
 import tessera.gui$;
 
 /// what the main widget shows, and keeps between two frames
 type World = #struct {
 	_simulation Simulation;
-	_meter &MemoryMeter;
+	_memory &Memory;
 }
 
-World(gpu &Gpu, meter &MemoryMeter) => init{
+World(gpu &Gpu, memory &Memory) => init{
 	_simulation = Simulation(gpu);
-	_meter = meter;
+	_memory = memory;
 }
 
 /// the galaxy, and beside it the ram the program uses
@@ -27,7 +28,7 @@ MainWidget() => init{
 MainWidget step(this World, widget MainWidget, input Input) mut {
 	next MainWidget = widget;
 	next.split.first = this._simulation!step(widget.split.first, input);
-	next.split.second!advance(this._meter, input:delta());
+	next.split.second!advance(this._memory, input:delta());
 	return next;
 }
 
