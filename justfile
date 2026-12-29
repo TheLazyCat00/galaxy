@@ -6,8 +6,8 @@ default:
 
 # build for windows and run it from wsl
 windows:
-    zane run app --target {{windows}}
+    zane run galaxy --target {{windows}}
 
 # build the optimized windows program, to share
 release-windows:
-    zane build app --target {{windows}}
+    zane build galaxy --target {{windows}}

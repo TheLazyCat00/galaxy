@@ -1,4 +1,4 @@
-package app;
+package galaxy;
 
 import std.core$;
 import std.gpu;
